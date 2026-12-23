@@ -21,6 +21,18 @@ export async function buildLocal(outdir: string, env = process.env) {
     define: { LOCAL: JSON.stringify(local), ADMIN: JSON.stringify(admin), IDENTITY: JSON.stringify(identity) },
   })
   if (!result.success) throw new AggregateError(result.logs, 'Local build failed')
+  await buildExplorer(outdir)
+  for (const file of ['index.html', 'style.css', 'broker.js', 'favicon.ico', 'apple-touch-icon.png'])
+    await cp(join(here, file), join(outdir, file))
+  await cp(join(here, 'index.html'), join(outdir, 'approve/index.html'))
+  await cp(Bun.resolveSync('sql.js/dist/sql-wasm.wasm', here), join(outdir, 'sql-wasm.wasm'))
+  await cp(Bun.resolveSync('revm-wasm/revm.wasm', here), join(outdir, 'revm.wasm'))
+  await Bun.write(join(outdir, '.nojekyll'), '')
+  await Bun.write(join(outdir, 'CNAME'), 'local.mychain.dev\n')
+}
+
+export async function buildExplorer(outdir: string) {
+  const here = import.meta.dir
   const explorer = await Bun.build({
     entrypoints: [join(here, 'explorer.ts')], outdir, format: 'iife', target: 'browser', minify: true,
   })
@@ -29,13 +41,6 @@ export async function buildLocal(outdir: string, env = process.env) {
   const markup = await Bun.file(join(here, 'vendor/explorer.html')).text()
   await Bun.write(join(outdir, 'explorer.html'), layout.replace('<!-- explorer -->', () => markup))
   await cp(join(here, 'vendor/explorer.css'), join(outdir, 'explorer.css'))
-  for (const file of ['index.html', 'style.css', 'broker.js', 'favicon.ico', 'apple-touch-icon.png'])
-    await cp(join(here, file), join(outdir, file))
-  await cp(join(here, 'index.html'), join(outdir, 'approve/index.html'))
-  await cp(Bun.resolveSync('sql.js/dist/sql-wasm.wasm', here), join(outdir, 'sql-wasm.wasm'))
-  await cp(Bun.resolveSync('revm-wasm/revm.wasm', here), join(outdir, 'revm.wasm'))
-  await Bun.write(join(outdir, '.nojekyll'), '')
-  await Bun.write(join(outdir, 'CNAME'), 'local.mychain.dev\n')
 }
 
 if (import.meta.main) await buildLocal(resolve(process.argv[2] ?? join(import.meta.dir, 'dist')))

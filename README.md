@@ -22,9 +22,9 @@ sandboxed viewer follows the latest 100 blocks as they are saved. **Refresh**
 checks the current head on demand. **Lock**, switching chains or leaving Explorer drops the signer
 and closes the viewer.
 
-To watch an invitation or a profile metadata change, select the root that
-hosts the directory. To watch contact edits, select the user’s welcome
-chain. Identity’s footer shows the handle and permanent welcome chain URL.
+Select the root to watch invitations. Select the user’s welcome chain to
+watch profile and contact edits. Identity’s footer shows the handle and
+permanent welcome chain URL.
 
 ## Standalone build
 
