@@ -8,9 +8,14 @@ const entries = {
   host: `
     export { idbPersist, persistentSlots } from '@mychain/browser'
     export { prepareServiceRoot, Service } from '@mychain/chain'
-    export { simpleWalletKey } from '@mychain/wallet'
+    export { NodeClient } from '@mychain/protocol'
+    export { inceptionKey, simpleWalletKey } from '@mychain/wallet'
     export { servePort } from '@mychain/sdk/auth'
     export { privateKeyToAccount } from 'viem/accounts'
+  `,
+  explorer: `
+    export { views, byId } from './workspace/.active/explorer/src/views'
+    export { project } from './workspace/.active/explorer/src/blocks'
   `,
   transport: `
     export { CHAIN_ID_RE, validChainAlias } from '@mychain/bundle'
@@ -27,3 +32,12 @@ for (const [name, source] of Object.entries(entries)) {
     if (await proc.exited) throw Error('Cannot bundle ' + name)
   } finally { unlinkSync(entry) }
 }
+
+const explorer = join(root, 'workspace/.active/explorer/src')
+const { scene, sceneStyles } = await import(join(explorer, 'scene.ts'))
+const html = await Bun.file(join(explorer, 'index.html')).text()
+const markup = html.slice(html.indexOf('<div id="timeline"'), html.indexOf('</main>') + 7)
+if (!markup.includes('<!-- scene -->')) throw Error('Unexpected Explorer markup')
+const styles = await Promise.all(['base.css', 'style.css'].map(name => Bun.file(join(explorer, name)).text()))
+await Bun.write(join(import.meta.dir, 'vendor/explorer.html'), markup.replace('<!-- scene -->', scene))
+await Bun.write(join(import.meta.dir, 'vendor/explorer.css'), [...styles, sceneStyles].join('\n'))

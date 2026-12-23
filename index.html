@@ -9,30 +9,70 @@
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/manager.js"></script>
 </head><body>
-<main>
-<header>MyChain &nbsp; / &nbsp; Local</header>
 <section id="manage" hidden>
-<h1>Browser chains</h1>
-<p>Keep this tab open while you use Admin and Identity. Data stays in this browser profile. Use disposable keys only.</p>
-<form id="create">
+<aside>
+<div class="brand"><img src="/apple-touch-icon.png" alt="" width="34" height="34">MyChain <span>Local</span></div>
+<nav aria-label="Local workspace">
+<button data-page="chains" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 10v10"/></svg><span>Chains</span></button>
+<button data-page="explorer"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5M7 11l3-3 3 3"/></svg><span>Explorer</span></button>
+<button data-page="apps"><svg viewBox="0 0 24 24"><path d="M9 3v6m6-6v6M6 9h12v3a6 6 0 0 1-12 0ZM12 18v4"/></svg><span>Connected apps</span> <span id="count">0</span></button>
+</nav>
+<div class="host">
+<strong id="state" role="status">Not started</strong>
+<p>Keep this tab open. Chains stay in this browser profile.</p>
+<button id="stop" hidden>Stop host</button>
+<button id="clear" class="danger" hidden>Clear browser host…</button>
+</div></aside>
+<main>
+<header><h1>Chains</h1><div id="tools" hidden>
+<button id="new" class="primary">+ Create chain</button>
+</div></header>
+<div id="saved" hidden><span>Root</span> <code id="saved-root"></code></div>
+<form id="create" class="panel">
+<h2>Browser host</h2>
+<p id="setup">Set a root access code to start a new local chain. Save it for Admin. Local cannot recover it.</p>
 <label>Root access code<input type="password" required autocomplete="off" id="seed" placeholder="Choose a development seed"></label>
-<button>Create browser host</button>
+<button class="primary" id="start">Create browser host</button>
 </form>
-<div id="active" hidden>
-<h2>Root</h2>
-<code id="root"></code>
-<p>Use your root code in Admin to manage users.</p>
-<a id="admin" target="_blank" rel="noopener">Open Admin ↗</a>
-<h2>Personal chains</h2>
-<div id="chains"></div>
-<p><a id="identity" target="_blank" rel="noopener">Enter a different chain URL ↗</a></p>
-<h2>Connected apps</h2>
-<div id="sessions"></div>
-<hr>
-<button id="clear" class="danger">Clear browser host…</button>
+<dialog id="new-chain" aria-labelledby="new-title">
+<form id="create-chain">
+<h2 id="new-title">Create chain</h2>
+<p>Create an independent development root. Save its access code for Admin and Explorer. Local cannot recover it.</p>
+<label>Chain name<input id="chain-name" required maxlength="32" pattern="[a-z0-9][a-z0-9\-]{0,31}" placeholder="e.g. playground" title="Use lowercase letters, numbers and hyphens. Start with a letter or number."></label>
+<label>Access code<input type="password" required autocomplete="off" id="chain-seed"></label>
+<p role="status" id="create-error"></p>
+<div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Create chain</button></div>
+</form>
+</dialog>
+<section id="active" hidden>
+<section id="chains-page">
+<div class="tools">
+<input id="search" type="search" placeholder="Search name or chain ID" aria-label="Search chains">
+<select id="kind" aria-label="Chain type"><option value="">All chains</option></select>
+<span id="total"></span>
 </div>
+<div class="table"><table><thead><tr><th>Chain</th><th>Type</th><th>Actions</th></tr></thead><tbody id="chains"></tbody></table>
+<p id="empty" hidden>No chains match your search.</p></div>
+<p class="hint">Select a chain to inspect it in Explorer. <a id="identity" target="_blank" rel="noopener">Open Identity ↗</a></p>
 </section>
-<section id="approve" hidden>
+<section id="explorer-page" hidden>
+<div class="tools"><span id="selected-icon" aria-hidden="true"></span><select id="selected" aria-label="Selected chain"></select><span id="height"></span><button id="reload" hidden>Refresh</button><button id="lock" hidden>Lock</button></div>
+<form id="unlock" class="panel">
+<h2>Open Explorer</h2>
+<p id="access-hint"></p>
+<label id="source-label">Sign with<select id="source"></select></label>
+<label>Access code<input type="password" autocomplete="off" required id="reader"></label>
+<button class="primary">View blocks</button>
+<p id="read-error" role="status"></p>
+</form>
+<div id="viewer"></div>
+</section>
+<section id="apps-page" hidden><p>Connections expire after 30 minutes. Revoke access here to disconnect an app immediately.</p><div id="sessions"></div></section>
+</section>
+<footer>Development only · Use disposable keys</footer>
+</main>
+</section>
+<section id="approve" class="panel" hidden>
 <h1>Allow connection?</h1>
 <strong id="site"></strong>
 <p id="scope"></p>
@@ -42,4 +82,4 @@
 <button id="allow">Allow connection</button>
 </section>
 <p role="alert"></p>
-</main></body></html>
+</body></html>

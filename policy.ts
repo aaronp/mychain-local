@@ -23,5 +23,5 @@ export function permits(req: Request, root: string, chain: string) {
   return /^\/u\/[a-z0-9-]{1,32}(?:\/(?:profile\.json|id|id\/did\.json|avatar\/pic\.jpg))?$/.test(pathname) ||
     pathname === directory + '/nonce' || pathname === '/health' || pathname === '/chains/' + root + '/deployment' ||
     pathname === '/chains/root/welcome/' + chain ||
-    (pathname === '/chains/' + root + '/identity' && search === '?chain=' + chain)
+    (pathname === '/chains/' + root + '/identity' && (search === '?chain=' + chain || search === '?chain=' + chain + '&deployments=1'))
 }

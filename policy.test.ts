@@ -8,6 +8,7 @@ const origin = 'https://' + root + '.browser.invalid'
 test('only a browser host and a single explicit target select a grant', () => {
   expect(destination(origin + '/c/root')).toEqual({ root, chain: 'root', origin })
   expect(destination(origin + '/chains/' + chain + '/')).toEqual({ root, chain, origin })
+  expect(destination(origin + '/c/laura:credentials').chain).toBe('laura:credentials')
   expect(destination(origin + '/c/laura-chain').chain).toBe('laura-chain')
   for (const uri of [origin + '/c/' + root, origin + '/chains/alias', origin + '/c/root?chainURL=x',
     origin + '/c/root#code=x', origin + '.example/c/root', origin.replace('https:', 'http:') + '/c/root'])
@@ -20,6 +21,9 @@ test('personal grants exclude sibling chains and root management', () => {
   expect(allowed(child + '/submit', 'POST')).toBe(true)
   expect(allowed('/chains/' + root + '/submit', 'POST')).toBe(true)
   expect(allowed('/chains/root/welcome/' + chain)).toBe(true)
+  expect(allowed('/chains/' + root + '/identity?chain=' + chain + '&deployments=1')).toBe(true)
+  expect(allowed('/chains/' + root + '/identity?chain=' + crypto.randomUUID() + '&deployments=1')).toBe(false)
+  expect(allowed('/chains/' + crypto.randomUUID() + '/adopt', 'POST')).toBe(false)
   for (const path of ['/chains', '/chains/' + root + '/inventory', '/chains/root/welcome/' + crypto.randomUUID(),
     child + 'x/nonce', child + '/../root/nonce', '/chains/' + root + '/identity?chain=' + chain + '&chain=other'])
     expect(allowed(path)).toBe(false)

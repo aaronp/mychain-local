@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Chain Explorer</title>
+<link rel="stylesheet" href="/explorer.css">
+<style>
+body{font:14px system-ui;background:white}
+nav{display:flex;gap:6px;overflow:auto;background:white;padding:12px 18px;border-bottom:1px solid #dde4e1}
+nav button{border-radius:8px;padding:8px 12px;border:0;background:transparent;color:#43534e;white-space:nowrap;font-weight:600}
+nav button[aria-pressed=true]{background:#e3f4ef;color:#095f51}
+#timeline{flex-wrap:wrap;padding:12px 20px}
+.stage{min-height:540px}.view{min-height:calc(100dvh - 105px)}
+#data{overflow:auto}.side{overflow:auto;max-height:calc(100dvh - 105px)}
+#copy{display:none}#cursor{min-width:80px}
+@media(max-width:720px){nav{padding:8px}#timeline{gap:8px;padding:10px}.view{display:block}.side{max-height:none}.stage{min-height:470px}}
+</style>
+<script defer src="/explorer.js"></script>
+</head><body>
+<nav aria-label="Explorer views">
+<button data-mode="table">Blocks</button><button data-mode="stream">Events</button>
+<button data-mode="helix">Helix</button><button data-mode="constellation">Constellation</button><button data-mode="city">City</button>
+</nav>
+<!-- explorer -->
+</body></html>

@@ -16,7 +16,7 @@ test('standalone static site includes both entry points, engines and connector',
     for (const name of ['revm.wasm', 'sql-wasm.wasm']) {
       expect([...new Uint8Array(await read(name).slice(0, 4).arrayBuffer())]).toEqual([0, 97, 115, 109])
     }
-    for (const name of ['favicon.ico', 'apple-touch-icon.png', 'style.css', 'broker.js']) {
+    for (const name of ['favicon.ico', 'apple-touch-icon.png', 'style.css', 'broker.js', 'explorer.html', 'explorer.js', 'explorer.css']) {
       expect(read(name).size).toBeGreaterThan(0)
     }
     const manager = await read('manager.js').text()

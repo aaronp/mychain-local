@@ -7,6 +7,7 @@
       "dependencies": {
         "revm-wasm": "0.3.1",
         "sql.js": "1.17.0",
+        "visual-icons": "0.2.0",
       },
     },
   },
@@ -14,5 +15,7 @@
     "revm-wasm": ["revm-wasm@0.3.1", "", {}, "sha512-nUEcnoiojMSFhnGGdog3+VvJcnQZ5bbW3Shm8vycoj2E5gQlID0aSVT/Sj+DBxoWiVt2XYv4y6i2xLL2l177ow=="],
 
     "sql.js": ["sql.js@1.17.0", "", {}, "sha512-HNdo5+2eSTEm7iLcfXUd2mjZX3Oe+5mJ0uDgIpirS7gSLHhZIw9kWDWxNcDVeFGEIBxJlkgo525g0CZJoH8GgA=="],
+
+    "visual-icons": ["visual-icons@0.2.0", "", {}, "sha512-mpWWQrNyjQH7IfafU5LqR0cK3I3a4fk7YaP1fsm23D3QatXrq7VdzdUOgPkC8NeoXhcHXuUm4LZNv7d+Rhr6Ng=="],
   }
 }

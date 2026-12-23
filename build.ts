@@ -1,7 +1,7 @@
 import { join, resolve } from 'node:path'
 import { cp } from 'node:fs/promises'
 
-function origin(value: string) {
+export function origin(value: string) {
   const url = new URL(value)
   const loopback = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
   if ((!loopback && url.protocol !== 'https:') || url.href !== url.origin + '/')
@@ -21,6 +21,14 @@ export async function buildLocal(outdir: string, env = process.env) {
     define: { LOCAL: JSON.stringify(local), ADMIN: JSON.stringify(admin), IDENTITY: JSON.stringify(identity) },
   })
   if (!result.success) throw new AggregateError(result.logs, 'Local build failed')
+  const explorer = await Bun.build({
+    entrypoints: [join(here, 'explorer.ts')], outdir, format: 'iife', target: 'browser', minify: true,
+  })
+  if (!explorer.success) throw new AggregateError(explorer.logs, 'Explorer build failed')
+  const layout = await Bun.file(join(here, 'explorer.html')).text()
+  const markup = await Bun.file(join(here, 'vendor/explorer.html')).text()
+  await Bun.write(join(outdir, 'explorer.html'), layout.replace('<!-- explorer -->', () => markup))
+  await cp(join(here, 'vendor/explorer.css'), join(outdir, 'explorer.css'))
   for (const file of ['index.html', 'style.css', 'broker.js', 'favicon.ico', 'apple-touch-icon.png'])
     await cp(join(here, file), join(outdir, file))
   await cp(join(here, 'index.html'), join(outdir, 'approve/index.html'))
