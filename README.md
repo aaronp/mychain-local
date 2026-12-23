@@ -15,13 +15,14 @@ bun test
 bun run build
 ```
 
-`bun run dev` serves Local at http://127.0.0.1:5200. It expects compatible
+`bun run dev` (or `make local` from the MyChain workspace) serves Local
+alone at http://127.0.0.1:5200. It expects compatible
 client builds on ports 5193 and 5194. For the full onboarding flow with
 the current clients, use the integrated preview below.
 
 ## Try Local, Admin and Identity together
 
-From a MyChain workspace run `make local` (also `make browser-host`).
+From a MyChain workspace run `make browser-host`.
 Alternatively, put installed Admin and Identity checkouts in sibling
 directories named `admin` and `identity`, then run `bun run preview`
 here. Access to Admin is required. Use one launch method at a time.
