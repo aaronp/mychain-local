@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Local · MyChain</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/manager.js"></script>
+</head><body>
+<main>
+<header>MyChain &nbsp; / &nbsp; Local</header>
+<section id="manage" hidden>
+<h1>Browser chains</h1>
+<p>Keep this tab open while you use Admin and Identity. Data stays in this browser profile. Use disposable keys only.</p>
+<form id="create">
+<label>Root access code<input type="password" required autocomplete="off" id="seed" placeholder="Choose a development seed"></label>
+<button>Create browser host</button>
+</form>
+<div id="active" hidden>
+<h2>Root</h2>
+<code id="root"></code>
+<p>Use your root code in Admin to manage users.</p>
+<a id="admin" target="_blank" rel="noopener">Open Admin ↗</a>
+<h2>Personal chains</h2>
+<div id="chains"></div>
+<p><a id="identity" target="_blank" rel="noopener">Enter a different chain URL ↗</a></p>
+<h2>Connected apps</h2>
+<div id="sessions"></div>
+<hr>
+<button id="clear" class="danger">Clear browser host…</button>
+</div>
+</section>
+<section id="approve" hidden>
+<h1>Allow connection?</h1>
+<strong id="site"></strong>
+<p id="scope"></p>
+<code id="target"></code>
+<p>Access lasts up to 30 minutes. You can revoke it in the Local tab.</p>
+<button id="deny" class="danger">Deny</button>
+<button id="allow">Allow connection</button>
+</section>
+<p role="alert"></p>
+</main></body></html>

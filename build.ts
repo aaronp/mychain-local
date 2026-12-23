@@ -1,0 +1,33 @@
+import { join, resolve } from 'node:path'
+import { cp } from 'node:fs/promises'
+
+function origin(value: string) {
+  const url = new URL(value)
+  const loopback = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+  if ((!loopback && url.protocol !== 'https:') || url.href !== url.origin + '/')
+    throw Error('Expected a bare HTTPS or loopback origin')
+  return url.origin
+}
+
+export async function buildLocal(outdir: string, env = process.env) {
+  const local = origin(env.LOCAL_ORIGIN || 'https://local.mychain.dev')
+  const admin = origin(env.ADMIN_ORIGIN || 'https://admin.mychain.dev')
+  const identity = origin(env.IDENTITY_ORIGIN || 'https://use.mychain.dev')
+  if (new Set([local, admin, identity]).size !== 3) throw Error('Local, Admin and Identity require separate origins')
+  const here = import.meta.dir
+  const result = await Bun.build({
+    entrypoints: ['manager.ts', 'connect.ts'].map(file => join(here, file)), outdir,
+    target: 'browser', minify: true,
+    define: { LOCAL: JSON.stringify(local), ADMIN: JSON.stringify(admin), IDENTITY: JSON.stringify(identity) },
+  })
+  if (!result.success) throw new AggregateError(result.logs, 'Local build failed')
+  for (const file of ['index.html', 'style.css', 'broker.js', 'favicon.ico', 'apple-touch-icon.png'])
+    await cp(join(here, file), join(outdir, file))
+  await cp(join(here, 'index.html'), join(outdir, 'approve/index.html'))
+  await cp(Bun.resolveSync('sql.js/dist/sql-wasm.wasm', here), join(outdir, 'sql-wasm.wasm'))
+  await cp(Bun.resolveSync('revm-wasm/revm.wasm', here), join(outdir, 'revm.wasm'))
+  await Bun.write(join(outdir, '.nojekyll'), '')
+  await Bun.write(join(outdir, 'CNAME'), 'local.mychain.dev\n')
+}
+
+if (import.meta.main) await buildLocal(resolve(process.argv[2] ?? join(import.meta.dir, 'dist')))

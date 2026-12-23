@@ -1,0 +1,27 @@
+import { expect, test } from 'bun:test'
+import { destination, permits } from './policy'
+
+const root = crypto.randomUUID()
+const chain = crypto.randomUUID()
+const origin = 'https://' + root + '.browser.invalid'
+
+test('only a browser host and a single explicit target select a grant', () => {
+  expect(destination(origin + '/c/root')).toEqual({ root, chain: 'root', origin })
+  expect(destination(origin + '/chains/' + chain + '/')).toEqual({ root, chain, origin })
+  expect(destination(origin + '/c/laura-chain').chain).toBe('laura-chain')
+  for (const uri of [origin + '/c/' + root, origin + '/chains/alias', origin + '/c/root?chainURL=x',
+    origin + '/c/root#code=x', origin + '.example/c/root', origin.replace('https:', 'http:') + '/c/root'])
+    expect(() => destination(uri)).toThrow()
+})
+
+test('personal grants exclude sibling chains and root management', () => {
+  const allowed = (path: string, method = 'GET') => permits(new Request(origin + path, { method }), root, chain)
+  const child = '/chains/' + chain
+  expect(allowed(child + '/submit', 'POST')).toBe(true)
+  expect(allowed('/chains/' + root + '/submit', 'POST')).toBe(true)
+  expect(allowed('/chains/root/welcome/' + chain)).toBe(true)
+  for (const path of ['/chains', '/chains/' + root + '/inventory', '/chains/root/welcome/' + crypto.randomUUID(),
+    child + 'x/nonce', child + '/../root/nonce', '/chains/' + root + '/identity?chain=' + chain + '&chain=other'])
+    expect(allowed(path)).toBe(false)
+  expect(allowed('/chains/' + root + '/deploy', 'POST')).toBe(false)
+})

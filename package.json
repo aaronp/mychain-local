@@ -1,0 +1,19 @@
+{
+  "name": "@mychain/local",
+  "version": "0.1.0",
+  "private": true,
+  "repository": "https://github.com/aaronp/mychain-local",
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts",
+    "start": "bun serve.ts",
+    "dev": "LOCAL_ORIGIN=http://127.0.0.1:5200 ADMIN_ORIGIN=http://127.0.0.1:5193 IDENTITY_ORIGIN=http://127.0.0.1:5194 bun run build && bun run start",
+    "preview": "bun --no-env-file preview.ts",
+    "test": "bun test",
+    "refresh-sdk": "bun refresh-sdk.ts"
+  },
+  "dependencies": {
+    "revm-wasm": "0.3.1",
+    "sql.js": "1.17.0"
+  }
+}
