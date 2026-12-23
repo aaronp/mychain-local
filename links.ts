@@ -1,7 +1,7 @@
 import 'visual-icons/elements'
 import { inspector, type Source, type Row } from './inspect'
 import { CHAIN_ID_RE } from './vendor/transport.js'
-type HostedChain = { chainId: string; head: unknown; reservation?: { welcome: boolean; alias: string } }
+type HostedChain = { chainId: string; head: unknown; reservation?: { entity: string; welcome: boolean; alias: string } }
 
 function copy(label: string, value: string) {
   const button = document.createElement('button')
@@ -24,9 +24,9 @@ export function clearLinks(root: string) {
 }
 
 type Target = Source & { name?: string; ids: string[] }
-type Label = { alias: string; welcome: boolean }
+type Label = { alias: string; welcome: boolean; identityId?: string }
 type Labels = Record<string, Label>
-export function chainLinks(root: string, admin: string, identity: string, hosts: ReadonlyMap<string, Target>) {
+export function chainLinks(root: string, admin: string, identity: string, labs: string, hosts: ReadonlyMap<string, Target>) {
   const list = document.getElementById('chains')!
   const inventory = new Map<string, Labels>()
   for (const [scope, { ids }] of hosts) {
@@ -122,6 +122,13 @@ export function chainLinks(root: string, admin: string, identity: string, hosts:
         }
         actions.append(copy('Copy chain URL', permanent))
       }
+      const lab = open(labs, 'Open Labs', id === scope ? base + '/c/root' : permanent)
+      const identityId = inventory.get(scope)?.[id]?.identityId
+      if (kind === 'Welcome' || kind === 'Personal') {
+        lab.href += '&key=identity'
+        if (kind === 'Personal' && identityId && CHAIN_ID_RE.test(identityId)) lab.href += '&identityId=' + identityId
+      }
+      actions.append(lab)
       row.insertCell().append(actions)
       row.onclick = event => {
         if (actions.contains(event.target as Node)) return
@@ -157,13 +164,16 @@ export function chainLinks(root: string, admin: string, identity: string, hosts:
       render()
     },
     update(scope: string, rows: HostedChain[]) {
+      const identities = new Map(rows.filter(row => row.reservation?.welcome)
+        .map(row => [row.reservation!.entity, row.chainId]))
       save(scope, Object.fromEntries(rows.filter(row => row.head && row.reservation)
-        .map(row => [row.chainId, { alias: row.reservation!.alias, welcome: row.reservation!.welcome }])))
+        .map(row => [row.chainId, { alias: row.reservation!.alias, welcome: row.reservation!.welcome, identityId: identities.get(row.reservation!.entity) }])))
     },
     personal(scope: string, rows: (Label & { id: string; ready: boolean })[]) {
       const labels = inventory.get(scope)!
+      const identityId = rows.find(row => row.welcome)?.id
       for (const { id, alias, welcome, ready } of rows)
-        if (ready) labels[id] = { alias, welcome }
+        if (ready) labels[id] = { alias, welcome, identityId }
       save(scope, labels)
     },
   }

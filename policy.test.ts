@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { destination, permits } from './policy'
+import { destination, permits, permitsLabs } from './policy'
 
 const root = crypto.randomUUID()
 const chain = crypto.randomUUID()
@@ -28,4 +28,13 @@ test('personal grants exclude sibling chains and root management', () => {
     child + 'x/nonce', child + '/../root/nonce', '/chains/' + root + '/identity?chain=' + chain + '&chain=other'])
     expect(allowed(path)).toBe(false)
   expect(allowed('/chains/' + root + '/deploy', 'POST')).toBe(false)
+})
+
+test('Labs can use only the selected chain, without host administration', () => {
+  const allowed = (path: string, method = 'GET') => permitsLabs(new Request(origin + path, { method }), chain)
+  expect(allowed('/chains/' + chain + '/rpc', 'POST')).toBe(true)
+  expect(allowed('/chains/' + chain + '/blocks')).toBe(true)
+  expect(allowed('/chains/' + root + '/submit', 'POST')).toBe(false)
+  expect(allowed('/chains/' + chain + '/deployment', 'POST')).toBe(false)
+  expect(allowed('/chains/' + chain, 'DELETE')).toBe(false)
 })

@@ -2,9 +2,9 @@ import { CHAIN_ID_RE } from './vendor/transport.js'
 import { idbPersist, persistentSlots, prepareServiceRoot, Service, simpleWalletKey, servePort,
   privateKeyToAccount } from './vendor/host.js'
 import { chainLinks, clearLinks } from './links'
-import { destination, permits } from './policy'
+import { destination, permits, permitsLabs } from './policy'
 
-declare const ADMIN: string, IDENTITY: string
+declare const ADMIN: string, IDENTITY: string, LABS: string
 const get = (id: string) => document.getElementById(id)!
 const report = (error: unknown) => { document.querySelector('[role=alert]')!.textContent = String(error) }
 const broker = new SharedWorker('/broker.js').port
@@ -29,9 +29,9 @@ const saved = (): Host | null => JSON.parse(localStorage.getItem(config) ?? 'nul
 function approve() {
   if (window.top !== window.self) throw Error('Open Local in its own tab.')
   const app = window.opener
-  if (!app) throw Error('Open this page from Admin or Identity.')
+  if (!app) throw Error('Open this page from Admin, Identity or Labs.')
   function receive(event: MessageEvent) {
-    if (event.source !== app || ![ADMIN, IDENTITY].includes(event.origin) ||
+    if (event.source !== app || ![ADMIN, IDENTITY, LABS].includes(event.origin) ||
         event.data?.type !== 'mychain-local-request') return
     removeEventListener('message', receive)
     const { uri, nonce } = event.data
@@ -39,7 +39,7 @@ function approve() {
     const reply = (message: string, ports: MessagePort[] = []) =>
       app.postMessage({ type: 'mychain-local-result', nonce, message }, event.origin, ports)
     const host = saved()
-    if (!host || (root !== host.root && !host.chains?.some(item => item.root === root)) || event.origin !== (chain === 'root' ? ADMIN : IDENTITY)) {
+    if (!host || (root !== host.root && !host.chains?.some(item => item.root === root)) || event.origin !== LABS && event.origin !== (chain === 'root' ? ADMIN : IDENTITY)) {
       reply('Unknown host or app for this chain.')
       return
     }
@@ -48,7 +48,9 @@ function approve() {
       return
     }
     get('site').textContent = event.origin
-    get('scope').textContent = chain === 'root'
+    get('scope').textContent = event.origin === LABS
+      ? 'Read this chain and submit signed transactions from Studio.'
+      : chain === 'root'
       ? 'Access this root, including user and chain management. Root actions require a signing key.'
       : 'Use this personal chain, read its deployment list and balance, and submit signed profile changes and chain deployments. Each new chain costs one deploy token.'
     get('target').textContent = chain === 'root' ? root : chain
@@ -68,7 +70,7 @@ function approve() {
   }
   addEventListener('message', receive)
   const caller = new URLSearchParams(location.search).get('app')
-  if (caller === ADMIN || caller === IDENTITY) app.postMessage('mychain-local-ready', caller)
+  if (caller === ADMIN || caller === IDENTITY || caller === LABS) app.postMessage('mychain-local-ready', caller)
 }
 
 async function runHost(initial: Host, seed?: string) {
@@ -96,7 +98,7 @@ async function runHost(initial: Host, seed?: string) {
     root: initial.root, operator: initial.operator, chains,
   }))
   persist(chains)
-  const links = chainLinks(initial.root, ADMIN, IDENTITY, hosts)
+  const links = chainLinks(initial.root, ADMIN, IDENTITY, LABS, hosts)
   const dialog = get('new-chain') as HTMLDialogElement
   const form = get('create-chain') as HTMLFormElement
   const secret = get('chain-seed') as HTMLInputElement
@@ -134,7 +136,7 @@ async function runHost(initial: Host, seed?: string) {
   broker.onmessage = async ({ data, ports: [reply] }) => {
     const dest = destination(data.uri)
     const target = hosts.get(dest.root)
-    if (!target || data.origin !== (dest.chain === 'root' ? ADMIN : IDENTITY)) {
+    if (!target || data.origin !== LABS && data.origin !== (dest.chain === 'root' ? ADMIN : IDENTITY)) {
       reply.postMessage(null)
       return
     }
@@ -161,6 +163,11 @@ async function runHost(initial: Host, seed?: string) {
     const reserved = new Set<string>()
     const session = servePort(port1, async request => {
       const path = new URL(request.url).pathname
+      if (data.origin === LABS) {
+        if (alias && request.method === 'GET' && path === alias) return Response.json({ id: chain })
+        if (!permitsLabs(request, chain === 'root' ? root : chain)) return new Response(null, { status: 403 })
+        return handle(request)
+      }
       if (chain !== 'root' && request.method === 'POST') {
         if (path === '/chains/' + root + '/deployment') {
           const result = await handle(request)

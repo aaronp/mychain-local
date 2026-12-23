@@ -84,7 +84,7 @@ if (field?.form) {
         url.pathname = '/c/root'
       const { origin, chain } = destination(url.href)
       if (admin && chain !== 'root') throw Error('Use a root chain URL for Admin.')
-      if (!admin && chain === 'root') throw Error('Use your personal chain URL from Admin, not the root URL.')
+      if (!admin && !field.hasAttribute('data-labs') && chain === 'root') throw Error('Use your personal chain URL from Admin, not the root URL.')
       if (active?.origin === origin && active.chain === chain) return
       event.preventDefault()
       event.stopImmediatePropagation()

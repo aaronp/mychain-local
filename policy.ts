@@ -25,3 +25,15 @@ export function permits(req: Request, root: string, chain: string) {
     pathname === '/chains/root/welcome/' + chain ||
     (pathname === '/chains/' + root + '/identity' && (search === '?chain=' + chain || search === '?chain=' + chain + '&deployments=1'))
 }
+
+// A Labs grant never includes a sibling chain or host administration.
+export function permitsLabs(request: Request, id: string) {
+  const { pathname } = new URL(request.url)
+  if (request.method === 'GET' && pathname === '/health') return true
+  const prefix = '/chains/' + id
+  if (pathname === prefix) return request.method === 'GET'
+  if (!pathname.startsWith(prefix + '/')) return false
+  const route = pathname.slice(prefix.length)
+  return request.method === 'GET' ? ['/blocks', '/state', '/nonce', '/abi'].includes(route)
+    : request.method === 'POST' && ['/rpc', '/call', '/submit', '/abi'].includes(route)
+}

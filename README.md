@@ -14,7 +14,10 @@ shared broker to the approved root over a dedicated MessagePort.
 Search **Chains** by name or ID, or filter by type. Select a row to open
 Explorer. Bookmark the Local URL ending in `#<chain-id>` to return to that
 chain in this browser profile. The fragment selects a chain and never grants
-access. For Admin and Identity use the app links in the table.
+access. Use **Open Labs** to run Tutorial and Studio against a selected
+chain. Review the origin and chain before approving access. Local sends
+the welcome chain ID for personal chains when available. Access codes
+stay in the app's sign-in form.
 
 Explorer signs reads with the selected wallet. For a personal chain, select
 the welcome chain that deployed it and enter that identity's code. The
@@ -51,7 +54,7 @@ directories named `admin` and `identity`, then run `bun run preview`
 here. Access to Admin is required. Use one launch method at a time.
 
 Open http://127.0.0.1:5200 in Chrome. The preview builds matching clients
-and serves the three sites on ports 5200–5202. No chain daemon is required.
+and serves the three sites on ports 5200–5202. If installed, Labs runs on port 5203. No chain daemon is required.
 
 1. Choose a disposable development seed, create the browser host and keep
    its tab open. Use **Open Admin**.
@@ -115,8 +118,8 @@ standalone repositories' production bundles or publish any sites.
 
 The standalone build produces `dist/` with a CNAME for `local.mychain.dev`,
 a static `/approve/` entry point and the two WebAssembly engines. Set
-`LOCAL_ORIGIN`, `ADMIN_ORIGIN` and `IDENTITY_ORIGIN` at build time to
-override the default HTTPS origins at local, admin and use.mychain.dev.
+`LOCAL_ORIGIN`, `ADMIN_ORIGIN`, `LABS_ORIGIN` and `IDENTITY_ORIGIN` at build time to
+override the default HTTPS origins at local, admin, try and use.mychain.dev.
 Only use trusted, distinct origins.
 
 The public app sites need the matching connector before they can use a
