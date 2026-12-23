@@ -37,3 +37,11 @@ export function permitsLabs(request: Request, id: string) {
   return request.method === 'GET' ? ['/blocks', '/state', '/nonce', '/abi'].includes(route)
     : request.method === 'POST' && ['/rpc', '/call', '/submit', '/abi'].includes(route)
 }
+
+export function permitsCredentials(request: Request, id: string) {
+  if (permitsLabs(request, id)) return true
+  const { pathname, search } = new URL(request.url)
+  const prefix = '/c/' + id + '/api/credentials/'
+  return request.method === 'GET' && !search && pathname.startsWith(prefix) &&
+    /^(configuration|documents\/0x[a-f0-9]{64})$/.test(pathname.slice(prefix.length))
+}

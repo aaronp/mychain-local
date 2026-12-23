@@ -2,9 +2,13 @@ import { CHAIN_ID_RE } from './vendor/transport.js'
 import { idbPersist, persistentSlots, prepareServiceRoot, Service, simpleWalletKey, servePort,
   privateKeyToAccount } from './vendor/host.js'
 import { chainLinks, clearLinks } from './links'
-import { destination, permits, permitsLabs } from './policy'
+import { destination, permits, permitsCredentials, permitsLabs } from './policy'
 
-declare const ADMIN: string, IDENTITY: string, LABS: string
+declare const ADMIN: string, IDENTITY: string, LABS: string, CREDENTIALS: string
+const credentials = (site: string) => !!CREDENTIALS && site === CREDENTIALS
+const knownApp = (site: string) => [ADMIN, IDENTITY, LABS].includes(site) || credentials(site)
+const allowedApp = (site: string, chain: string) =>
+  credentials(site) || site === LABS || site === (chain === 'root' ? ADMIN : IDENTITY)
 const get = (id: string) => document.getElementById(id)!
 const report = (error: unknown) => { document.querySelector('[role=alert]')!.textContent = String(error) }
 const broker = new SharedWorker('/broker.js').port
@@ -29,9 +33,9 @@ const saved = (): Host | null => JSON.parse(localStorage.getItem(config) ?? 'nul
 function approve() {
   if (window.top !== window.self) throw Error('Open Local in its own tab.')
   const app = window.opener
-  if (!app) throw Error('Open this page from Admin, Identity or Labs.')
+  if (!app) throw Error('Open this page from a supported MyChain app.')
   function receive(event: MessageEvent) {
-    if (event.source !== app || ![ADMIN, IDENTITY, LABS].includes(event.origin) ||
+    if (event.source !== app || !knownApp(event.origin) ||
         event.data?.type !== 'mychain-local-request') return
     removeEventListener('message', receive)
     const { uri, nonce } = event.data
@@ -39,7 +43,7 @@ function approve() {
     const reply = (message: string, ports: MessagePort[] = []) =>
       app.postMessage({ type: 'mychain-local-result', nonce, message }, event.origin, ports)
     const host = saved()
-    if (!host || (root !== host.root && !host.chains?.some(item => item.root === root)) || event.origin !== LABS && event.origin !== (chain === 'root' ? ADMIN : IDENTITY)) {
+    if (!host || (root !== host.root && !host.chains?.some(item => item.root === root)) || !allowedApp(event.origin, chain)) {
       reply('Unknown host or app for this chain.')
       return
     }
@@ -48,7 +52,9 @@ function approve() {
       return
     }
     get('site').textContent = event.origin
-    get('scope').textContent = event.origin === LABS
+    get('scope').textContent = credentials(event.origin)
+      ? 'Read this chain and submit signed transactions to install and issue credentials.'
+      : event.origin === LABS
       ? 'Read this chain and submit signed transactions from Studio.'
       : chain === 'root'
       ? 'Access this root, including user and chain management. Root actions require a signing key.'
@@ -69,8 +75,8 @@ function approve() {
     }
   }
   addEventListener('message', receive)
-  const caller = new URLSearchParams(location.search).get('app')
-  if (caller === ADMIN || caller === IDENTITY || caller === LABS) app.postMessage('mychain-local-ready', caller)
+  const caller = new URLSearchParams(location.search).get('app') ?? ''
+  if (knownApp(caller)) app.postMessage('mychain-local-ready', caller)
 }
 
 async function runHost(initial: Host, seed?: string) {
@@ -136,7 +142,7 @@ async function runHost(initial: Host, seed?: string) {
   broker.onmessage = async ({ data, ports: [reply] }) => {
     const dest = destination(data.uri)
     const target = hosts.get(dest.root)
-    if (!target || data.origin !== LABS && data.origin !== (dest.chain === 'root' ? ADMIN : IDENTITY)) {
+    if (!target || !allowedApp(data.origin, dest.chain)) {
       reply.postMessage(null)
       return
     }
@@ -163,9 +169,10 @@ async function runHost(initial: Host, seed?: string) {
     const reserved = new Set<string>()
     const session = servePort(port1, async request => {
       const path = new URL(request.url).pathname
-      if (data.origin === LABS) {
+      if (data.origin === LABS || credentials(data.origin)) {
+        const allowed = credentials(data.origin) ? permitsCredentials : permitsLabs
         if (alias && request.method === 'GET' && path === alias) return Response.json({ id: chain })
-        if (!permitsLabs(request, chain === 'root' ? root : chain)) return new Response(null, { status: 403 })
+        if (!allowed(request, chain === 'root' ? root : chain)) return new Response(null, { status: 403 })
         return handle(request)
       }
       if (chain !== 'root' && request.method === 'POST') {

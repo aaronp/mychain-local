@@ -15,11 +15,13 @@ export async function buildLocal(outdir: string, env = process.env) {
   const identity = origin(env.IDENTITY_ORIGIN || 'https://use.mychain.dev')
   const labs = origin(env.LABS_ORIGIN || 'https://try.mychain.dev')
   if (new Set([local, admin, identity, labs]).size !== 4) throw Error('Local, Admin, Identity and Labs require separate origins')
+  const credentials = env.CREDENTIALS_ORIGIN ? origin(env.CREDENTIALS_ORIGIN) : ''
+  if ([local, admin, identity, labs].includes(credentials)) throw Error('Credentials requires a separate origin')
   const here = import.meta.dir
   const result = await Bun.build({
     entrypoints: ['manager.ts', 'connect.ts'].map(file => join(here, file)), outdir,
     target: 'browser', minify: true,
-    define: { LABS: JSON.stringify(labs), LOCAL: JSON.stringify(local), ADMIN: JSON.stringify(admin), IDENTITY: JSON.stringify(identity) },
+    define: { CREDENTIALS: JSON.stringify(credentials), LABS: JSON.stringify(labs), LOCAL: JSON.stringify(local), ADMIN: JSON.stringify(admin), IDENTITY: JSON.stringify(identity) },
   })
   if (!result.success) throw new AggregateError(result.logs, 'Local build failed')
   await buildExplorer(outdir)

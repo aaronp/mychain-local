@@ -132,10 +132,9 @@ script with the following markup, setting `data-app` to its original script URL.
 <script type="module" data-app="/app/identity-main.js" src="/connect.js"></script>
 ```
 
-Pushes and pull requests run tests and build the static artifact. Manual
-workflow dispatch on the default branch also deploys to GitHub Pages when
-Pages and the domain are configured. Publishing the Local site alone does
-not update the client sites.
+Pushes and pull requests run tests and build the static artifact. Pushes to
+the default branch, and manual runs on it, also deploy to GitHub Pages.
+Publishing the Local site alone does not update the client sites.
 
 ## Development
 

@@ -1,4 +1,4 @@
-name: Build Local
+name: Build and publish Local
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
           path: dist/
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     needs: build
     runs-on: ubuntu-latest
     permissions:

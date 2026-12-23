@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { destination, permits, permitsLabs } from './policy'
+import { destination, permits, permitsCredentials, permitsLabs } from './policy'
 
 const root = crypto.randomUUID()
 const chain = crypto.randomUUID()
@@ -37,4 +37,15 @@ test('Labs can use only the selected chain, without host administration', () => 
   expect(allowed('/chains/' + root + '/submit', 'POST')).toBe(false)
   expect(allowed('/chains/' + chain + '/deployment', 'POST')).toBe(false)
   expect(allowed('/chains/' + chain, 'DELETE')).toBe(false)
+})
+
+test('Credentials grants only cover the selected chain and its public ledger routes', () => {
+  const allowed = (path: string, method = 'GET') => permitsCredentials(new Request(origin + path, { method }), chain)
+  const api = '/c/' + chain + '/api/credentials/'
+  expect(allowed(api + 'configuration')).toBe(true)
+  expect(allowed(api + 'documents/0x' + 'a'.repeat(64))).toBe(true)
+  expect(allowed(api + 'configuration', 'POST')).toBe(false)
+  expect(allowed('/c/' + root + '/api/credentials/configuration')).toBe(false)
+  expect(allowed('/chains/' + root + '/submit', 'POST')).toBe(false)
+  expect(allowed('/chains/' + chain + '/submit', 'POST')).toBe(true)
 })
