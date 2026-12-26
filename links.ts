@@ -1,4 +1,5 @@
 import 'visual-icons/elements'
+import { copyDialog } from './copy'
 import { inspector, type Source, type Row } from './inspect'
 import { CHAIN_ID_RE } from './vendor/transport.js'
 type HostedChain = { chainId: string; head: unknown; reservation?: { entity: string; welcome: boolean; alias: string } }
@@ -26,7 +27,8 @@ export function clearLinks(root: string) {
 type Target = Source & { name?: string; ids: string[] }
 type Label = { alias: string; welcome: boolean; identityId?: string }
 type Labels = Record<string, Label>
-export function chainLinks(root: string, admin: string, identity: string, labs: string, hosts: ReadonlyMap<string, Target>) {
+export function chainLinks(root: string, admin: string, identity: string, labs: string, hosts: ReadonlyMap<string, Target>, wasm: Uint8Array) {
+  const showCopy = copyDialog(wasm)
   const list = document.getElementById('chains')!
   const inventory = new Map<string, Labels>()
   for (const [scope, { ids }] of hosts) {
@@ -40,8 +42,6 @@ export function chainLinks(root: string, admin: string, identity: string, labs: 
   const explorer = inspector(root, scope => hosts.get(scope)!)
   const get = (id: string) => document.getElementById(id)!
   const search = get('search') as HTMLInputElement
-  const filter = get('kind') as HTMLSelectElement
-  for (const kind of ['Root', 'Development', 'Welcome', 'Personal']) filter.add(new Option(kind, kind))
   const nav = document.querySelectorAll<HTMLButtonElement>('nav button')
   function page(id: string) {
     if (id !== 'explorer') explorer.lock()
@@ -86,7 +86,7 @@ export function chainLinks(root: string, admin: string, identity: string, labs: 
     list.replaceChildren()
     for (const { scope, id, alias, kind, parent } of rows) {
       const base = 'https://' + scope + '.browser.invalid'
-      if ((filter.value && filter.value !== kind) || ![alias, id, parent].join(' ').toLowerCase().includes(needle)) continue
+      if (![alias, id, parent].join(' ').toLowerCase().includes(needle)) continue
       const row = document.createElement('tr')
       row.classList.toggle('selected', id === explorer.selected())
       const name = document.createElement('button')
@@ -103,12 +103,22 @@ export function chainLinks(root: string, admin: string, identity: string, labs: 
       label.className = 'chain-label'
       label.append(icon, name, code)
       row.insertCell().append(label)
-      const type = document.createElement('span')
-      type.className = 'kind'
-      type.dataset.type = type.textContent = kind
-      row.insertCell().append(type)
       const actions = document.createElement('div')
-      actions.className = 'actions'
+      actions.className = 'chain-actions'
+      actions.popover = 'auto'
+      const more = document.createElement('button')
+      more.className = 'more'
+      more.setAttribute('aria-label', 'Actions for ' + (alias || id))
+      more.textContent = '•••'
+      more.popoverTargetElement = actions
+      actions.addEventListener('beforetoggle', event => {
+        if ((event as ToggleEvent).newState !== 'open') return
+        const box = more.getBoundingClientRect()
+        actions.style.right = Math.max(8, innerWidth - box.right) + 'px'
+        const above = innerHeight - box.bottom < 260 && box.top > innerHeight - box.bottom
+        actions.style.top = above ? 'auto' : box.bottom + 4 + 'px'
+        actions.style.bottom = above ? innerHeight - box.top + 4 + 'px' : 'auto'
+      })
       const permanent = base + '/chains/' + id
       if (id === scope) {
         const uri = base + '/c/root'
@@ -125,13 +135,19 @@ export function chainLinks(root: string, admin: string, identity: string, labs: 
       const lab = open(labs, 'Open Labs', id === scope ? base + '/c/root' : permanent)
       const identityId = inventory.get(scope)?.[id]?.identityId
       if (kind === 'Welcome' || kind === 'Personal') {
-        lab.href += '&key=identity'
-        if (kind === 'Personal' && identityId && CHAIN_ID_RE.test(identityId)) lab.href += '&identityId=' + identityId
+        const subject = kind === 'Welcome' ? id : identityId
+        if (subject && CHAIN_ID_RE.test(subject)) lab.href += '&identityId=' + subject
       }
-      actions.append(lab)
-      row.insertCell().append(actions)
+      const duplicate = document.createElement('button')
+      duplicate.textContent = 'Copy chain…'
+      duplicate.onclick = () => {
+        actions.hidePopover()
+        showCopy(hosts.get(scope)!.service, { scope, id, alias, kind }, inventory.get(scope)!)
+      }
+      actions.append(lab, duplicate)
+      row.insertCell().append(more, actions)
       row.onclick = event => {
-        if (actions.contains(event.target as Node)) return
+        if (event.target === more || actions.contains(event.target as Node)) return
         explorer.choose(id)
         page('explorer')
       }
@@ -141,7 +157,7 @@ export function chainLinks(root: string, admin: string, identity: string, labs: 
     get('total').textContent = count + (count === 1 ? ' chain' : ' chains')
     get('empty').hidden = count > 0
   }
-  search.oninput = filter.onchange = render
+  search.oninput = render
   get('tools').hidden = false
   function save(scope: string, labels: Labels) {
     inventory.set(scope, labels)
@@ -160,7 +176,7 @@ export function chainLinks(root: string, admin: string, identity: string, labs: 
   return {
     add(scope: string) {
       inventory.set(scope, {})
-      filter.value = search.value = ''
+      search.value = ''
       render()
     },
     update(scope: string, rows: HostedChain[]) {

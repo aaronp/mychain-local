@@ -11,8 +11,10 @@ name and its own access code. It uses no deploy tokens. Each root has its
 own database and user directory. One manager tab routes requests from the
 shared broker to the approved root over a dedicated MessagePort.
 
-Search **Chains** by name or ID, or filter by type. Select a row to open
-Explorer. Bookmark the Local URL ending in `#<chain-id>` to return to that
+Search **Chains** by name or ID. Select a row to open Explorer and expand
+**Chain details** to see the chain ID and its role during provisioning.
+Every chain supports contract deployment and invocation subject to its permissions.
+Bookmark the Local URL ending in `#<chain-id>` to return to that
 chain in this browser profile. The fragment selects a chain and never grants
 access. Use **Open Labs** to run Tutorial and Studio against a selected
 chain. Review the origin and chain before approving access. Local sends
@@ -28,6 +30,40 @@ and closes the viewer.
 Select the root to watch invitations. Select the user’s welcome chain to
 watch profile and contact edits. Identity’s footer shows the handle and
 permanent welcome chain URL.
+
+## Copy one chain to a host
+
+Open **•••** on a chain and choose **Copy chain…**. The other actions in
+this menu open apps or copy links. Clicking the chain name opens Explorer.
+
+1. Enter a source administrator's access code. For a personal chain, choose
+   the welcome chain used to derive that administrator's key.
+2. Enter your **destination welcome chain URL** and its access code. Use the
+   permanent URL from Identity, such as `https://cloud.mychain.dev/chains/<id>`,
+   or a welcome alias such as `http://localhost:1234/c/bea-chain`.
+   This identifies the account paying for the new deployment. The account
+   needs an active invitation key and at least one available deploy token.
+3. **Review copy** verifies the source and checks your destination balance.
+   Check the host, account and block. **Copy for 1 deploy token** reserves
+   the chain ID and uploads the copy. After verification choose **Copy destination URL**.
+
+For a folder service use a token-enabled root (`d8a init --host`). Include
+Local in its browser origin list, for example
+`D8A_APP_ORIGIN=http://127.0.0.1:5200,http://127.0.0.1:5193 d8a listen 1234`.
+Create the paying user on that service in Admin. Allocate at least two
+tokens for a new invitation because the welcome chain costs one.
+
+Only the selected chain is copied. A root becomes a hosted child without its
+other chains. Its contracts, history, chain ID and access permissions follow
+it. Keep the source signing key. Paying for storage grants no additional
+access. Choose a trusted host because it receives the chain data. The local
+chain remains writable. The copies do not synchronize and a transaction signed
+on one may also be valid on the other. Avoid writing to both.
+
+A reservation spends the token even if the upload is interrupted. Retry the
+same copy in the dialog to reuse the reservation. A completed chain cannot
+be overwritten. If the source has changed, check the destination before
+trying again.
 
 ## Standalone build
 
@@ -57,7 +93,7 @@ Open http://127.0.0.1:5200 in Chrome. The preview builds matching clients
 and serves the three sites on ports 5200–5202. If installed, Labs runs on port 5203. No chain daemon is required.
 
 1. Choose a disposable development seed, create the browser host and keep
-   its tab open. Use **Open Admin**.
+   its tab open. Choose **••• → Open Admin**.
 2. Enter the root access code and click **Log in**. Review the requesting
    origin and permissions in the Local popup and choose **Allow connection**.
 3. In Admin use **Add +** to create a user. Save their access code separately.

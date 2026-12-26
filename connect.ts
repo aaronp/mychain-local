@@ -30,6 +30,15 @@ const load = () => {
 // the chain field. Read the current selection, including pasted destinations.
 const admin = document.querySelector<HTMLInputElement>('#host')
 const field = admin ?? document.querySelector<HTMLInputElement>('#chain')
+// A second chain always needs a separate grant. Never redirect the signed-in
+// workspace's fetches or extend the original port's allowed routes.
+if (!admin && field && !field.hasAttribute('data-labs')) {
+  Object.assign(window, { async approveChainAccess(uri: string) {
+    const { origin, chain } = destination(uri)
+    if (!active || active.origin !== origin || chain === 'root') throw Error('Unknown browser host.')
+    return portFetch(await approve(uri, LOCAL))
+  } })
+}
 if (field?.form) {
   const form = field.form
   const status = document.createElement('p')

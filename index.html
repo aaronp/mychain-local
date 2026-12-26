@@ -4,7 +4,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Local · MyChain</title>
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/manager.js"></script>
@@ -44,19 +44,43 @@
 <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Create chain</button></div>
 </form>
 </dialog>
+<dialog id="copy-chain" aria-labelledby="copy-title">
+<form id="copy-form">
+<h2 id="copy-title">Copy chain</h2>
+<p id="copy-name"></p><code id="copy-id"></code>
+<div id="copy-inputs">
+<label id="copy-source-label">Source administrator<select id="copy-source"></select></label>
+<label>Source access code<input id="copy-code" type="password" autocomplete="off" required></label>
+<label>Destination welcome chain URL<input id="copy-url" type="url" required placeholder="https://cloud.mychain.dev/chains/…"></label>
+<p>Use your welcome chain on a cloud host or d8a listen. The copy gets its own URL on that host.</p>
+<label>Destination access code<input id="copy-payer" type="password" autocomplete="off" required></label>
+</div>
+<div id="copy-review" hidden>
+<p id="copy-summary"></p><code id="copy-target"></code>
+<button id="copy-result" type="button" hidden>Copy destination URL</button>
+<p>This sends the full chain history to the destination. Only this chain is copied. The local chain stays writable. Both copies share the same ID and permissions, so signed transactions may replay across copies. Keep the original signing key.</p>
+</div>
+<p role="status" id="copy-status"></p>
+<div class="actions"><button type="button" id="copy-close">Cancel</button><button id="copy-submit" class="primary">Review copy</button></div>
+</form>
+</dialog>
 <section id="active" hidden>
 <section id="chains-page">
 <div class="tools">
 <input id="search" type="search" placeholder="Search name or chain ID" aria-label="Search chains">
-<select id="kind" aria-label="Chain type"><option value="">All chains</option></select>
 <span id="total"></span>
 </div>
-<div class="table"><table><thead><tr><th>Chain</th><th>Type</th><th>Actions</th></tr></thead><tbody id="chains"></tbody></table>
+<div class="table"><table><thead><tr><th>Chain</th><th>Actions</th></tr></thead><tbody id="chains"></tbody></table>
 <p id="empty" hidden>No chains match your search.</p></div>
 <p class="hint">Select a chain to inspect it in Explorer. <a id="identity" target="_blank" rel="noopener">Open Identity ↗</a></p>
 </section>
 <section id="explorer-page" hidden>
 <div class="tools"><span id="selected-icon" aria-hidden="true"></span><select id="selected" aria-label="Selected chain"></select><span id="height"></span><button id="reload" hidden>Refresh</button><button id="lock" hidden>Lock</button></div>
+<details id="chain-details">
+<summary>Chain details</summary>
+<p>Chain ID <code id="detail-id"></code></p>
+<p>Provisioning role <span id="provisioning-role"></span></p>
+</details>
 <form id="unlock" class="panel">
 <h2>Open Explorer</h2>
 <p id="access-hint"></p>

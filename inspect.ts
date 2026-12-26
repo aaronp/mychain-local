@@ -56,6 +56,8 @@ export function inspector(root: string, sourceFor: (scope: string) => Source) {
     picker.value = id
     icon.setAttribute('value', id)
     const selected = items.find(item => item.id === id)!
+    get('detail-id').textContent = id
+    get('provisioning-role').textContent = selected.kind
     const identities = items.filter(item => item.scope === selected.scope && item.kind === 'Welcome')
     const owner = selected.alias.split(':')[0]
     source.replaceChildren(new Option('Seed wallet', ''), ...identities.map(item => new Option(item.alias || item.id, item.id)))

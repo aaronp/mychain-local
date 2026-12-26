@@ -58,7 +58,7 @@ function approve() {
       ? 'Read this chain and submit signed transactions from Studio.'
       : chain === 'root'
       ? 'Access this root, including user and chain management. Root actions require a signing key.'
-      : 'Use this personal chain, read its deployment list and balance, and submit signed profile changes and chain deployments. Each new chain costs one deploy token.'
+      : 'Read this chain and submit signed changes, including access changes. Identity can also read its deployment list and balance and create chains. Each new chain costs one deploy token.'
     get('target').textContent = chain === 'root' ? root : chain
     get('approve').hidden = false
     get('deny').onclick = () => reply('Connection denied.')
@@ -104,7 +104,7 @@ async function runHost(initial: Host, seed?: string) {
     root: initial.root, operator: initial.operator, chains,
   }))
   persist(chains)
-  const links = chainLinks(initial.root, ADMIN, IDENTITY, LABS, hosts)
+  const links = chainLinks(initial.root, ADMIN, IDENTITY, LABS, hosts, wasm)
   const dialog = get('new-chain') as HTMLDialogElement
   const form = get('create-chain') as HTMLFormElement
   const secret = get('chain-seed') as HTMLInputElement

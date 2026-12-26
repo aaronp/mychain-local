@@ -10,6 +10,7 @@ const entries = {
     export { prepareServiceRoot, Service } from '@mychain/chain'
     export { NodeClient } from '@mychain/protocol'
     export { inceptionKey, simpleWalletKey } from '@mychain/wallet'
+    export { prepareChainCopy } from '@mychain/sdk/local'
     export { servePort } from '@mychain/sdk/auth'
     export { privateKeyToAccount } from 'viem/accounts'
   `,
